@@ -2,7 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getAchievements, getExperiences, getInterests, getSkills } from "@/lib/content";
 import type { Profile, Section, Settings, SocialLink } from "@/lib/types";
+import { mediaUrl } from "@/lib/media";
 import { ContactForm } from "./contact-form";
+import { Marquee } from "./marquee";
+import { Reveal } from "./reveal";
+import { ScrollStory, type Scene } from "./scroll-story";
 import { MediaImage } from "./media-image";
 import { SocialIcon } from "./social-icon";
 import { Paragraphs, t } from "./text";
@@ -19,7 +23,7 @@ const bgClass: Record<Section["background"], string> = {
 function Shell({ section, children, narrow = false }: { section: Section; children: ReactNode; narrow?: boolean }) {
   return (
     <section id={`s-${section.id.slice(0, 8)}`} className={`py-16 sm:py-24 ${bgClass[section.background] ?? ""}`}>
-      <div className={`container-page ${narrow ? "max-w-3xl" : ""}`}>{children}</div>
+      <div className={`container-page ${narrow ? "max-w-3xl" : ""}`}><Reveal>{children}</Reveal></div>
     </section>
   );
 }
@@ -339,6 +343,28 @@ function CtaSection({ section }: { section: Section }) {
   );
 }
 
+const MOTIONS = new Set(["stand", "fall", "lie", "spin_sit", "peek", "slide"]);
+
+function StorySection({ section }: { section: Section }) {
+  const scenes: Scene[] = section.blocks
+    .filter((b) => b.visible !== false)
+    .map((b) => {
+      const url = mediaUrl(b.image);
+      return {
+        id: b.id,
+        motion: (MOTIONS.has(b.motion ?? "") ? b.motion : "stand") as Scene["motion"],
+        eyebrow: b.eyebrow ?? null,
+        heading: b.heading,
+        body: b.body,
+        band: b.attribution,
+        ctaLabel: b.cta_label ?? null,
+        ctaHref: b.link_href,
+        image: b.image && url ? { url, alt: b.image.alt_text, width: b.image.width ?? 800, height: b.image.height ?? 1600 } : null,
+      };
+    });
+  return <ScrollStory scenes={scenes} />;
+}
+
 export function SectionRenderer({ sections, ctx }: { sections: Section[]; ctx: Omit<Ctx, "isFirst"> }) {
   return (
     <>
@@ -358,6 +384,8 @@ export function SectionRenderer({ sections, ctx }: { sections: Section[]; ctx: O
           case "social": return <Social key={section.id} section={section} ctx={c} />;
           case "contact_form": return <ContactSection key={section.id} section={section} ctx={c} />;
           case "cta": return <CtaSection key={section.id} section={section} />;
+          case "scroll_story": return <StorySection key={section.id} section={section} />;
+          case "marquee": return <Marquee key={section.id} text={section.heading || ""} tone={section.background === "accent" ? "accent" : "ink"} />;
           default: return null;
         }
       })}

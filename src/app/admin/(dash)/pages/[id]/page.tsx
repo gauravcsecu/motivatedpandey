@@ -4,7 +4,7 @@ import { CollectionEditor } from "@/components/admin/collection-editor";
 import { requireAdmin } from "@/lib/admin";
 import { getMediaOptions, PageHeader } from "@/lib/admin-data";
 
-const BLOCK_SECTIONS = new Set(["story_blocks", "quick_links"]);
+const BLOCK_SECTIONS = new Set(["story_blocks", "quick_links", "scroll_story"]);
 
 export default async function PageEditor({ params }: PageProps<"/admin/pages/[id]">) {
   const { id } = await params;

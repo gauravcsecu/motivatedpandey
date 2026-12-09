@@ -26,17 +26,21 @@ export type Profile = {
 
 export type SectionType =
   | "hero" | "quick_links" | "text" | "quote" | "story_blocks" | "image_text"
-  | "timeline" | "achievements" | "skills" | "interests" | "social" | "contact_form" | "cta";
+  | "timeline" | "achievements" | "skills" | "interests" | "social" | "contact_form" | "cta"
+  | "scroll_story" | "marquee";
 
 export type ContentBlock = {
   id: string;
   section_id: string;
-  block_type: "text" | "quote" | "image" | "milestone";
+  block_type: "text" | "quote" | "image" | "milestone" | "scene";
   heading: string | null;
   body: string | null;
   image_id: string | null;
   attribution: string | null;
   link_href: string | null;
+  eyebrow?: string | null;
+  cta_label?: string | null;
+  motion?: string | null;
   position: number;
   visible: boolean;
   image?: Media | null;

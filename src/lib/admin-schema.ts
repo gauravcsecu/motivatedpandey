@@ -42,6 +42,8 @@ export const SECTION_TYPES = [
   { value: "interests", label: "Human side cards" },
   { value: "social", label: "Social links" },
   { value: "contact_form", label: "Contact form" },
+  { value: "scroll_story", label: "Immersive scroll story (uses scene blocks)" },
+  { value: "marquee", label: "Moving text band (uses heading)" },
 ];
 
 export const TABLES: Record<string, TableConfig> = {
@@ -104,12 +106,20 @@ export const TABLES: Record<string, TableConfig> = {
     titleField: "heading", ordered: true, scope: "section_id", canCreate: true, canDelete: true,
     fields: [
       { name: "block_type", label: "Block type", type: "select", options: [
-        { value: "text", label: "Text" }, { value: "quote", label: "Quote" }, { value: "image", label: "Image" }, { value: "milestone", label: "Milestone" }] },
+        { value: "text", label: "Text" }, { value: "quote", label: "Quote" }, { value: "image", label: "Image" },
+        { value: "milestone", label: "Milestone" }, { value: "scene", label: "Scroll scene (immersive story)" }] },
+      { name: "motion", label: "Scene animation (scroll scenes only)", type: "select", options: [
+        { value: "stand", label: "Stand (gentle float)" }, { value: "fall", label: "Fall onto the text band" },
+        { value: "lie", label: "Lie on the band" }, { value: "spin_sit", label: "Spin down and land" },
+        { value: "peek", label: "Peek up from behind the band" }, { value: "slide", label: "Slide in from the side" }],
+        help: "Upload background-removed PNG/WebP cut-outs for the best effect." },
+      { name: "eyebrow", label: "Small label (scroll scenes)", type: "text" },
       { name: "heading", label: "Heading", type: "text" },
       { name: "body", label: "Text", type: "textarea" },
-      { name: "attribution", label: "Quote attribution", type: "text" },
-      { name: "link_href", label: "Link (for link cards)", type: "url" },
-      { name: "image_id", label: "Image", type: "media" },
+      { name: "attribution", label: "Quote attribution / scene band words", type: "text" },
+      { name: "cta_label", label: "Button text (scroll scenes)", type: "text" },
+      { name: "link_href", label: "Link (link cards, scene button)", type: "url" },
+      { name: "image_id", label: "Image / pose", type: "media" },
       visible,
     ],
   },
