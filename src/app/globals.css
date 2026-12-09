@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens — warm editorial palette from the brief.
+   --accent can be overridden at runtime from Admin › Settings › Theme.
+--------------------------------------------------------------------------- */
+:root {
+  --bg: #f8f7f2;
+  --bg-muted: #efeee8;
+  --card: #ffffff;
+  --ink: #242424;
+  --ink-soft: #626262;
+  --accent: #a78359;
+  --line: #e5e2da;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-muted: var(--bg-muted);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --shadow-soft: 0 1px 2px rgb(36 36 36 / 0.04), 0 8px 24px -12px rgb(36 36 36 / 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.2em] text-accent;
+}
+
+@utility h-display {
+  @apply font-serif text-4xl leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl;
+}
+
+@utility h-section {
+  @apply font-serif text-3xl leading-tight tracking-tight sm:text-4xl;
+}
+
+@utility prose-body {
+  @apply text-base leading-relaxed text-ink-soft sm:text-lg;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-card shadow-soft;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-ink text-bg hover:bg-accent;
+}
+
+@utility btn-ghost {
+  @apply btn border border-line bg-card text-ink hover:border-accent hover:text-accent;
+}
+
+@utility link-accent {
+  @apply text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent;
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-line bg-card px-4 py-2.5 text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+
+@keyframes band-in {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@utility band-in {
+  animation: band-in 0.5s ease-out both;
+}
