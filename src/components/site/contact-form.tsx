@@ -1,15 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitContact, type ContactState } from "@/app/actions/contact";
 
 type Labels = {
-  name: string; email: string; subject: string; message: string;
+  name: string; email: string; message: string;
+  modeLabel: string; modeNamed: string; modeAnonymous: string; anonymousNote: string;
   submit: string; sending: string; success: string; error: string; privacy: string;
 };
 
 export function ContactForm({ labels }: { labels: Labels }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(submitContact, { status: "idle" });
+  const [anonymous, setAnonymous] = useState(false);
   const startedRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -21,22 +23,49 @@ export function ContactForm({ labels }: { labels: Labels }) {
     if (startedRef.current) startedRef.current.value = String(Date.now());
   }, [state]);
 
+  const option = (value: boolean, label: string) => (
+    <label
+      className={`flex-1 cursor-pointer rounded-full px-4 py-2 text-center text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
+        anonymous === value ? "bg-ink text-bg" : "text-ink-soft hover:text-ink"
+      }`}
+    >
+      <input
+        type="radio"
+        name="mode"
+        value={value ? "anonymous" : "named"}
+        checked={anonymous === value}
+        onChange={() => setAnonymous(value)}
+        className="sr-only"
+      />
+      {label}
+    </label>
+  );
+
   return (
-    <form ref={formRef} action={action} className="card space-y-5 p-6 sm:p-8" noValidate={false}>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="c-name" className="label">{labels.name}</label>
-          <input id="c-name" name="name" maxLength={120} autoComplete="name" className="field" />
+    <form ref={formRef} action={action} className="card space-y-5 p-6 sm:p-8">
+      <fieldset>
+        <legend className="label">{labels.modeLabel}</legend>
+        <div className="mt-1 flex gap-1 rounded-full border border-line bg-bg p-1">
+          {option(false, labels.modeNamed)}
+          {option(true, labels.modeAnonymous)}
         </div>
-        <div>
-          <label htmlFor="c-email" className="label">{labels.email}</label>
-          <input id="c-email" name="email" type="email" maxLength={254} autoComplete="email" className="field" />
+      </fieldset>
+
+      {anonymous ? (
+        <p className="rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed text-ink-soft">{labels.anonymousNote}</p>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="c-name" className="label">{labels.name}</label>
+            <input id="c-name" name="name" maxLength={120} autoComplete="name" className="field" />
+          </div>
+          <div>
+            <label htmlFor="c-email" className="label">{labels.email}</label>
+            <input id="c-email" name="email" type="email" maxLength={254} autoComplete="email" className="field" />
+          </div>
         </div>
-      </div>
-      <div>
-        <label htmlFor="c-subject" className="label">{labels.subject}</label>
-        <input id="c-subject" name="subject" maxLength={200} className="field" />
-      </div>
+      )}
+
       <div>
         <label htmlFor="c-message" className="label">{labels.message}</label>
         <textarea id="c-message" name="message" required minLength={5} maxLength={5000} rows={6} className="field resize-y" />

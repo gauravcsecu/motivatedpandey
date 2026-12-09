@@ -314,8 +314,11 @@ function ContactSection({ section, ctx }: { section: Section; ctx: Ctx }) {
         labels={{
           name: t(s, "contact.name_label", "Name"),
           email: t(s, "contact.email_label", "Email"),
-          subject: t(s, "contact.subject_label", "Subject"),
           message: t(s, "contact.message_label", "Message"),
+          modeLabel: t(s, "contact.mode_label", "How would you like to send this?"),
+          modeNamed: t(s, "contact.mode_named", "With my name"),
+          modeAnonymous: t(s, "contact.mode_anonymous", "Anonymously"),
+          anonymousNote: t(s, "contact.anonymous_note", "Your name and email won't be asked for or stored."),
           submit: t(s, "contact.submit_label", "Send"),
           sending: t(s, "contact.sending_label", "Sending…"),
           success: t(s, "contact.success", "Thank you."),
@@ -343,7 +346,7 @@ function CtaSection({ section }: { section: Section }) {
   );
 }
 
-const MOTIONS = new Set(["stand", "fall", "lie", "spin_sit", "peek", "slide"]);
+const MOTIONS = new Set(["stand", "fall", "lie", "recline", "sit", "spin_sit", "peek", "slide"]);
 
 function StorySection({ section }: { section: Section }) {
   const scenes: Scene[] = section.blocks

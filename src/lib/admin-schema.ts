@@ -110,7 +110,7 @@ export const TABLES: Record<string, TableConfig> = {
         { value: "milestone", label: "Milestone" }, { value: "scene", label: "Scroll scene (immersive story)" }] },
       { name: "motion", label: "Scene animation (scroll scenes only)", type: "select", options: [
         { value: "stand", label: "Stand (gentle float)" }, { value: "fall", label: "Fall onto the text band" },
-        { value: "lie", label: "Lie on the band" }, { value: "spin_sit", label: "Spin down and land" },
+        { value: "lie", label: "Lie on the band" }, { value: "recline", label: "Lying photo settles in" }, { value: "sit", label: "Framed photo spins in (e.g. sitting)" }, { value: "spin_sit", label: "Spin down and land" },
         { value: "peek", label: "Peek up from behind the band" }, { value: "slide", label: "Slide in from the side" }],
         help: "Upload background-removed PNG/WebP cut-outs for the best effect." },
       { name: "eyebrow", label: "Small label (scroll scenes)", type: "text" },
@@ -188,7 +188,7 @@ export const TABLES: Record<string, TableConfig> = {
     ],
   },
   contact_messages: {
-    titleField: "subject", canCreate: false, canDelete: true,
+    titleField: "name", canCreate: false, canDelete: true,
     fields: [{ name: "is_read", label: "Read", type: "checkbox" }],
   },
 };

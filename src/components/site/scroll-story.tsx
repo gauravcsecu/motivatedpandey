@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 
 export type Scene = {
   id: string;
-  motion: "stand" | "fall" | "lie" | "spin_sit" | "peek" | "slide";
+  motion: "stand" | "fall" | "lie" | "recline" | "sit" | "spin_sit" | "peek" | "slide";
   eyebrow: string | null;
   heading: string | null;
   body: string | null;
@@ -30,11 +30,13 @@ type Preset = {
   /** Overrides for narrow screens, where a lying figure needs to shrink and shift to fit. */
   xMobile?: Track; scaleMobile?: Track;
   behindBand?: boolean;
+  /** Show the photo as a framed print (for photos that keep their own background). */
+  framed?: boolean;
 };
 
 // Lying on the band: the cutout is ~half as wide as tall, so lift it by about a quarter of
 // its height (minus a little so it sinks into the band) to rest ON the ground, not under it.
-const LYING_Y = -18;
+const LYING_Y = -13;
 const PRESETS: Record<Scene["motion"], Preset> = {
   stand: {
     rotate: { t: [0, 1], v: [0, 0] },
@@ -43,20 +45,37 @@ const PRESETS: Record<Scene["motion"], Preset> = {
     scale: { t: [0, 1], v: [1, 1.03] },
   },
   fall: {
-    rotate: { t: [0, 0.2, 0.55, 0.66, 0.76, 1], v: [0, 10, 90, 82, 90, 90] },
+    rotate: { t: [0, 0.2, 0.55, 0.66, 0.76, 1], v: [0, -10, -90, -82, -90, -90] },
     y: { t: [0, 0.2, 0.55, 0.66, 0.76, 1], v: [0, -4, LYING_Y, LYING_Y - 5, LYING_Y, LYING_Y] },
-    x: { t: [0, 0.55, 1], v: [0, -6, -6] },
+    x: { t: [0, 0.55, 1], v: [0, 12, 12] },
     scale: { t: [0, 0.55, 1], v: [1, 0.8, 0.8] },
-    xMobile: { t: [0, 0.55, 1], v: [0, -38, -38] },
-    scaleMobile: { t: [0, 0.55, 1], v: [1, 0.65, 0.65] },
+    xMobile: { t: [0, 0.55, 1], v: [0, 36, 36] },
+    scaleMobile: { t: [0, 0.55, 1], v: [1, 0.7, 0.7] },
   },
   lie: {
-    rotate: { t: [0, 0.5, 1], v: [90, 87, 90] },
+    rotate: { t: [0, 0.5, 1], v: [-90, -87, -90] },
     y: { t: [0, 1], v: [LYING_Y, LYING_Y] },
-    x: { t: [0, 1], v: [-6, -6] },
+    x: { t: [0, 1], v: [12, 12] },
     scale: { t: [0, 1], v: [0.8, 0.8] },
-    xMobile: { t: [0, 1], v: [-38, -38] },
-    scaleMobile: { t: [0, 1], v: [0.65, 0.65] },
+    xMobile: { t: [0, 1], v: [36, 36] },
+    scaleMobile: { t: [0, 1], v: [0.7, 0.7] },
+  },
+  // A real lying-down photo (landscape cutout): no rotation, it settles onto the band.
+  recline: {
+    rotate: { t: [0, 0.3, 1], v: [0, 0, 0] },
+    y: { t: [0, 0.25, 0.4, 1], v: [-6, 3, 1, 1] },
+    x: { t: [0, 0.3, 1], v: [4, 0, -2] },
+    scale: { t: [0, 1], v: [0.62, 0.62] },
+    scaleMobile: { t: [0, 1], v: [0.42, 0.42] },
+  },
+  // A full photo (keeps its own background, e.g. a chair) shown as a framed print that spins in.
+  sit: {
+    rotate: { t: [0, 0.35, 0.45, 1], v: [-14, 3, 0, -1.5] },
+    y: { t: [0, 0.35, 1], v: [-60, -6, -8] },
+    x: { t: [0, 1], v: [0, 0] },
+    scale: { t: [0, 0.35, 1], v: [0.7, 0.82, 0.82] },
+    scaleMobile: { t: [0, 0.35, 1], v: [0.6, 0.74, 0.74] },
+    framed: true,
   },
   spin_sit: {
     rotate: { t: [0, 0.6, 1], v: [0, 360, 360] },
@@ -125,7 +144,9 @@ function Figure({ scene, p, a, b, first, last, prevSame }: {
         height={scene.image.height}
         priority={first}
         sizes="(min-width: 768px) 40vw, 80vw"
-        className="h-full w-auto max-w-none select-none drop-shadow-[0_24px_30px_rgba(36,36,36,0.25)]"
+        className={preset.framed
+          ? "h-full w-auto max-w-none select-none rounded-[1.75rem] border-[6px] border-white object-cover shadow-[0_30px_60px_-12px_rgba(36,36,36,0.45)]"
+          : "h-full w-auto max-w-none select-none drop-shadow-[0_24px_30px_rgba(36,36,36,0.25)]"}
         draggable={false}
       />
     </motion.div>

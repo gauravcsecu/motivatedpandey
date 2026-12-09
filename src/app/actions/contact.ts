@@ -23,10 +23,12 @@ export async function submitContact(_prev: ContactState, form: FormData): Promis
   const salt = process.env.IP_HASH_SALT ?? "";
   const ipHash = salt ? createHash("sha256").update(`${salt}:${ip}`).digest("hex") : null;
 
+  // Anonymous mode: never store a name or email, even if the browser sent one.
+  const anonymous = form.get("mode") === "anonymous";
   const { error } = await createPublicClient().rpc("submit_contact_message", {
-    p_name: clip(form.get("name"), 120),
-    p_email: clip(form.get("email"), 254),
-    p_subject: clip(form.get("subject"), 200),
+    p_name: anonymous ? "" : clip(form.get("name"), 120),
+    p_email: anonymous ? "" : clip(form.get("email"), 254),
+    p_subject: "",
     p_body: body,
     p_ip_hash: ipHash,
   });
